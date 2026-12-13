@@ -1,16 +1,16 @@
 // Copyright (c) 2021-2026 Littleton Robotics
 // http://github.com/Mechanical-Advantage
 //
-// Use of this source code is governed by a BSD license
-// that can be found in the AdvantageKit-License.md file
+// Use of this source code is governed by a BSD
+// license that can be found in the LICENSE file
 // at the root directory of this project.
 
 package frc.robot.subsystems.vision;
 
-import org.wpilib.apriltag.AprilTagFieldLayout;
-import org.wpilib.apriltag.AprilTagFields;
-import org.wpilib.math.geometry.Rotation3d;
-import org.wpilib.math.geometry.Transform3d;
+import edu.wpi.first.apriltag.AprilTagFieldLayout;
+import edu.wpi.first.apriltag.AprilTagFields;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
 
 public class VisionConstants {
   // AprilTag layout

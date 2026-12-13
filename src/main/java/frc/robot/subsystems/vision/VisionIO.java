@@ -1,15 +1,15 @@
 // Copyright (c) 2021-2026 Littleton Robotics
 // http://github.com/Mechanical-Advantage
 //
-// Use of this source code is governed by a BSD license
-// that can be found in the AdvantageKit-License.md file
+// Use of this source code is governed by a BSD
+// license that can be found in the LICENSE file
 // at the root directory of this project.
 
 package frc.robot.subsystems.vision;
 
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import org.littletonrobotics.junction.AutoLog;
-import org.wpilib.math.geometry.Pose3d;
-import org.wpilib.math.geometry.Rotation2d;
 
 public interface VisionIO {
   @AutoLog
