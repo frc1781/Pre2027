@@ -28,6 +28,10 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
+import frc.robot.subsystems.shooter.Shooter;
+import frc.robot.subsystems.shooter.ShooterIO;
+import frc.robot.subsystems.shooter.ShooterIOSim;
+import frc.robot.subsystems.shooter.ShooterIOTalonFX;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionConstants;
 import frc.robot.subsystems.vision.VisionIO;
@@ -40,6 +44,7 @@ public class RobotContainer {
   private final Drive drive;
   private final Vision vision;
   private final Conveyor conveyor;
+  private final Shooter shooter;
 
   private final CommandXboxController controller = new CommandXboxController(0);
   private final CommandXboxController copilotController = new CommandXboxController(1);
@@ -63,6 +68,7 @@ public class RobotContainer {
                 new VisionIOPhotonVision("left", VisionConstants.leftCameraTransform));
 
         conveyor = new Conveyor(new ConveyorIOSparkMax());
+        shooter = new Shooter(new ShooterIOTalonFX());
         break;
 
       case SIM:
@@ -84,6 +90,7 @@ public class RobotContainer {
                     "left", VisionConstants.leftCameraTransform, drive::getPose));
 
         conveyor = new Conveyor(new ConveyorIOSim());
+        shooter = new Shooter(new ShooterIOSim());
         break;
 
       default:
@@ -98,10 +105,12 @@ public class RobotContainer {
 
         vision = new Vision(drive::addVisionMeasurement, new VisionIO() {}, new VisionIO() {});
         conveyor = new Conveyor(new ConveyorIO() {});
+        shooter = new Shooter(new ShooterIO() {});
         break;
     }
 
     conveyor.setDefaultCommand(conveyor.idle());
+    shooter.setDefaultCommand(shooter.clearAndStop());
 
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
@@ -167,6 +176,7 @@ public class RobotContainer {
 
     copilotController.povUp().whileTrue(conveyor.convey(() -> 0.75));
     copilotController.povDown().whileTrue(conveyor.unloadFuel(() -> true));
+    copilotController.rightTrigger().whileTrue(shooter.spinUp(() -> 75.0));
   }
 
   /**
