@@ -2,24 +2,24 @@ package frc.robot.subsystems.conveyor;
 
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
-import com.revrobotics.spark.SparkBase.Faults;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import frc.robot.Constants;
 
 public class ConveyorIOSparkMax implements ConveyorIO {
   private final SparkMax motor;
 
+  public static final int MOTOR_CAN_ID = 46;
+  public static final int CURRENT_LIMIT_AMPS = 40;
+
   public ConveyorIOSparkMax() {
-    motor = new SparkMax(Constants.Conveyor.MOTOR_CAN_ID, MotorType.kBrushless);
+    motor = new SparkMax(MOTOR_CAN_ID, MotorType.kBrushless);
 
     SparkMaxConfig config = new SparkMaxConfig();
     config.idleMode(IdleMode.kCoast);
-    config.smartCurrentLimit(40);
+    config.smartCurrentLimit(CURRENT_LIMIT_AMPS);
     config.inverted(true);
-
     motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
   }
 
@@ -36,4 +36,3 @@ public class ConveyorIOSparkMax implements ConveyorIO {
     motor.setVoltage(volts);
   }
 }
-

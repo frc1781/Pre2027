@@ -30,4 +30,3 @@ public class ConveyorIOSim implements ConveyorIO {
     appliedVolts = MathUtil.clamp(volts, -12.0, 12.0);
   }
 }
-

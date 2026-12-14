@@ -10,9 +10,6 @@ package frc.robot;
 import com.pathplanner.lib.auto.AutoBuilder;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -21,6 +18,10 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
+import frc.robot.subsystems.conveyor.Conveyor;
+import frc.robot.subsystems.conveyor.ConveyorIO;
+import frc.robot.subsystems.conveyor.ConveyorIOSim;
+import frc.robot.subsystems.conveyor.ConveyorIOSparkMax;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
@@ -60,7 +61,7 @@ public class RobotContainer {
                 drive::addVisionMeasurement,
                 new VisionIOPhotonVision("backLeft", VisionConstants.backLeftCameraTransform),
                 new VisionIOPhotonVision("left", VisionConstants.leftCameraTransform));
-        
+
         conveyor = new Conveyor(new ConveyorIOSparkMax());
         break;
 
@@ -77,8 +78,10 @@ public class RobotContainer {
         vision =
             new Vision(
                 drive::addVisionMeasurement,
-                new VisionIOPhotonVisionSim("backLeft", VisionConstants.backLeftCameraTransform, drive::getPose),
-                new VisionIOPhotonVisionSim("left", VisionConstants.leftCameraTransform, drive::getPose));
+                new VisionIOPhotonVisionSim(
+                    "backLeft", VisionConstants.backLeftCameraTransform, drive::getPose),
+                new VisionIOPhotonVisionSim(
+                    "left", VisionConstants.leftCameraTransform, drive::getPose));
 
         conveyor = new Conveyor(new ConveyorIOSim());
         break;
@@ -152,12 +155,15 @@ public class RobotContainer {
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
     // Reset gyro to 0° when B button is pressed
-    controller.b().onTrue(Commands.runOnce(
-        () ->
-            drive.setPose(
-                new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
-        drive)
-    .ignoringDisable(true));
+    controller
+        .b()
+        .onTrue(
+            Commands.runOnce(
+                    () ->
+                        drive.setPose(
+                            new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
+                    drive)
+                .ignoringDisable(true));
 
     copilotController.povUp().whileTrue(conveyor.convey(() -> 0.75));
     copilotController.povDown().whileTrue(conveyor.unloadFuel(() -> true));
