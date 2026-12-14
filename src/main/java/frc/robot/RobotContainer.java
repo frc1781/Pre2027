@@ -38,16 +38,12 @@ public class RobotContainer {
   // Subsystems
   private final Drive drive;
   private final Vision vision;
+  private final Conveyor conveyor;
 
-  // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
-
-  // Dashboard inputs
+  private final CommandXboxController copilotController = new CommandXboxController(1);
   private final LoggedDashboardChooser<Command> autoChooser;
 
-
-
-  /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
     switch (Constants.currentMode) {
       case REAL:
@@ -64,6 +60,8 @@ public class RobotContainer {
                 drive::addVisionMeasurement,
                 new VisionIOPhotonVision("backLeft", VisionConstants.backLeftCameraTransform),
                 new VisionIOPhotonVision("left", VisionConstants.leftCameraTransform));
+        
+        conveyor = new Conveyor(new ConveyorIOSparkMax());
         break;
 
       case SIM:
@@ -82,6 +80,7 @@ public class RobotContainer {
                 new VisionIOPhotonVisionSim("backLeft", VisionConstants.backLeftCameraTransform, drive::getPose),
                 new VisionIOPhotonVisionSim("left", VisionConstants.leftCameraTransform, drive::getPose));
 
+        conveyor = new Conveyor(new ConveyorIOSim());
         break;
 
       default:
@@ -95,8 +94,11 @@ public class RobotContainer {
                 new ModuleIO() {});
 
         vision = new Vision(drive::addVisionMeasurement, new VisionIO() {}, new VisionIO() {});
+        conveyor = new Conveyor(new ConveyorIO() {});
         break;
     }
+
+    conveyor.setDefaultCommand(conveyor.idle());
 
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
@@ -156,6 +158,9 @@ public class RobotContainer {
                 new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
         drive)
     .ignoringDisable(true));
+
+    copilotController.povUp().whileTrue(conveyor.convey(() -> 0.75));
+    copilotController.povDown().whileTrue(conveyor.unloadFuel(() -> true));
   }
 
   /**
