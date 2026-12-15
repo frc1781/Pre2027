@@ -1,10 +1,3 @@
-// Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
-//
-// Use of this source code is governed by a BSD
-// license that can be found in the LICENSE file
-// at the root directory of this project.
-
 package frc.robot.subsystems.vision;
 
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
@@ -12,41 +5,56 @@ import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
+import edu.wpi.first.math.util.Units;
 
 public class VisionConstants {
-  // AprilTag layout
   public static AprilTagFieldLayout aprilTagLayout =
       AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
 
+  // Camera names (must match PhotonVision UI names)
+  public static String rightCameraName = "right";
+  public static String leftCameraName = "left";
+  public static String backLeftCameraName = "backLeft";
+  public static String backRightCameraName = "backRight";
+
+  // Robot-to-camera transforms
+  public static Transform3d rightCameraTransform =
+      new Transform3d(
+          new Translation3d(
+              Units.inchesToMeters(-11.5),
+              Units.inchesToMeters(-13.5),
+              Units.inchesToMeters(9.5)),
+          new Rotation3d(0.0, 0.0, Units.degreesToRadians(290.0)));
+
   public static Transform3d leftCameraTransform =
       new Transform3d(
-          new Translation3d(-0.25, 0.25, 0.45),
-          new Rotation3d(0.0, Math.toRadians(-15.0), Math.toRadians(135.0)));
+          new Translation3d(
+              Units.inchesToMeters(-11.5),
+              Units.inchesToMeters(13.5),
+              Units.inchesToMeters(9.5)),
+          new Rotation3d(0.0, 0.0, Units.degreesToRadians(70.0)));
 
   public static Transform3d backLeftCameraTransform =
       new Transform3d(
-          new Translation3d(0.0, 0.30, 0.45),
-          new Rotation3d(0.0, Math.toRadians(-15.0), Math.toRadians(90.0)));
+          new Translation3d(
+              Units.inchesToMeters(-12.0),
+              Units.inchesToMeters(10.75),
+              Units.inchesToMeters(9.5)),
+          new Rotation3d(0.0, 0.0, Units.degreesToRadians(230.0)));
 
-  // Basic filtering thresholds
-  public static double maxAmbiguity = 0.3;
-  public static double maxZError = 0.75;
+  public static Transform3d backRightCameraTransform =
+      new Transform3d(
+          new Translation3d(
+              Units.inchesToMeters(-12.0),
+              Units.inchesToMeters(-10.75),
+              Units.inchesToMeters(9.5)),
+          new Rotation3d(0.0, 0.0, Units.degreesToRadians(130.0)));
 
-  // Standard deviation baselines, for 1 meter distance and 1 tag
-  // (Adjusted automatically based on distance and # of tags)
-  public static double linearStdDevBaseline = 0.02; // Meters
-  public static double angularStdDevBaseline = 0.06; // Radians
+  // Standard deviation baselines (meters and radians) for 1 meter distance and 1 tag
+  public static double linearStdDevBaseline = 0.02;
+  public static double angularStdDevBaseline = 0.06;
 
-  // Standard deviation multipliers for each camera
-  // (Adjust to trust some cameras more than others)
-  public static double[] cameraStdDevFactors =
-      new double[] {
-        1.0, // Camera 0
-        1.0 // Camera 1
-      };
-
-  // Multipliers to apply for MegaTag 2 observations
-  public static double linearStdDevMegatag2Factor = 0.5; // More stable than full 3D solve
-  public static double angularStdDevMegatag2Factor =
-      Double.POSITIVE_INFINITY; // No rotation data available
+  // Per-camera std dev multipliers (must match camera count = 4)
+  public static double[] cameraStdDevFactors = new double[] {1.0, 1.0, 1.0, 1.0};
 }
+

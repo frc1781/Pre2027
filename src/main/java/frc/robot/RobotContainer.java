@@ -57,8 +57,14 @@ public class RobotContainer {
             new ModuleIOTalonFX(TunerConstants.BackRight));
 
         vision = new Vision(drive::addVisionMeasurement,
-            new VisionIOPhotonVision("backLeft", VisionConstants.backLeftCameraTransform),
-            new VisionIOPhotonVision("left", VisionConstants.leftCameraTransform));
+            new VisionIOPhotonVision(
+                VisionConstants.rightCameraName, VisionConstants.rightCameraTransform),
+            new VisionIOPhotonVision(
+                VisionConstants.leftCameraName, VisionConstants.leftCameraTransform),
+            new VisionIOPhotonVision(
+                VisionConstants.backLeftCameraName, VisionConstants.backLeftCameraTransform),
+            new VisionIOPhotonVision(
+                VisionConstants.backRightCameraName, VisionConstants.backRightCameraTransform));
 
         conveyor = new Conveyor(new ConveyorIOSparkMax());
         shooter = new Shooter(new ShooterIOTalonFX());
@@ -74,9 +80,21 @@ public class RobotContainer {
 
         vision = new Vision(drive::addVisionMeasurement,
             new VisionIOPhotonVisionSim(
-                "backLeft", VisionConstants.backLeftCameraTransform, drive::getPose),
+                VisionConstants.rightCameraName,
+                VisionConstants.rightCameraTransform,
+                drive::getPose),
             new VisionIOPhotonVisionSim(
-                "left", VisionConstants.leftCameraTransform, drive::getPose));
+                VisionConstants.leftCameraName,
+                VisionConstants.leftCameraTransform,
+                drive::getPose),
+            new VisionIOPhotonVisionSim(
+                VisionConstants.backLeftCameraName,
+                VisionConstants.backLeftCameraTransform,
+                drive::getPose),
+            new VisionIOPhotonVisionSim(
+                VisionConstants.backRightCameraName,
+                VisionConstants.backRightCameraTransform,
+                drive::getPose));
 
         conveyor = new Conveyor(new ConveyorIOSim());
         shooter = new Shooter(new ShooterIOSim());
