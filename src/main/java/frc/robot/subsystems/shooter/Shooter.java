@@ -45,7 +45,8 @@ public class Shooter extends SubsystemBase {
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("Shooter", inputs);
-
+    Logger.recordOutput("Shooter/ActiveCommand", 
+      getCurrentCommand() != null ? getCurrentCommand().getName() : "NONE");
     // Automatically push updated PID gains if changed in NetworkTables/AdvantageScope
     double currentKP = kPEntry.get();
     double currentKV = kVEntry.get();
@@ -78,10 +79,10 @@ public class Shooter extends SubsystemBase {
 
   /** Stops the shooter flywheels immediately. */
   public Command stop() {
-    return run(() -> {
+    return startRun(() -> {
           targetVelocityRPS = 0.0;
           io.stop();
-        })
+        }, () -> {})
         .withName("ShooterStop");
   }
 
