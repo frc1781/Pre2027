@@ -50,9 +50,15 @@ public class VisionConstants {
               Units.inchesToMeters(9.5)),
           new Rotation3d(0.0, 0.0, Units.degreesToRadians(130.0)));
 
+  // Basic filtering thresholds
+  public static double maxAmbiguity = 0.3;
+  public static double maxZError = 0.75;
+  
   // Standard deviation baselines (meters and radians) for 1 meter distance and 1 tag
   public static double linearStdDevBaseline = 0.02;
   public static double angularStdDevBaseline = 0.06;
+  public static double angularStdDevMegatag2Factor = Double.POSITIVE_INFINITY; // No rotation data available
+   static double linearStdDevMegatag2Factor = 0.5; // More stable than full 3D solve
 
   // Per-camera std dev multipliers (must match camera count = 4)
   public static double[] cameraStdDevFactors = new double[] {1.0, 1.0, 1.0, 1.0};
