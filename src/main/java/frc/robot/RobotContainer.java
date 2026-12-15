@@ -45,25 +45,20 @@ public class RobotContainer {
   private final Shooter shooter;
 
   private final CommandXboxController controller = new CommandXboxController(0);
-  private final CommandXboxController copilotController = new CommandXboxController(1);
   private final LoggedDashboardChooser<Command> autoChooser;
 
   public RobotContainer() {
     switch (Constants.currentMode) {
       case REAL:
-        drive =
-            new Drive(
-                new GyroIOPigeon2(),
-                new ModuleIOTalonFX(TunerConstants.FrontLeft),
-                new ModuleIOTalonFX(TunerConstants.FrontRight),
-                new ModuleIOTalonFX(TunerConstants.BackLeft),
-                new ModuleIOTalonFX(TunerConstants.BackRight));
+        drive = new Drive(new GyroIOPigeon2(),
+            new ModuleIOTalonFX(TunerConstants.FrontLeft),
+            new ModuleIOTalonFX(TunerConstants.FrontRight),
+            new ModuleIOTalonFX(TunerConstants.BackLeft),
+            new ModuleIOTalonFX(TunerConstants.BackRight));
 
-        vision =
-            new Vision(
-                drive::addVisionMeasurement,
-                new VisionIOPhotonVision("backLeft", VisionConstants.backLeftCameraTransform),
-                new VisionIOPhotonVision("left", VisionConstants.leftCameraTransform));
+        vision = new Vision(drive::addVisionMeasurement,
+            new VisionIOPhotonVision("backLeft", VisionConstants.backLeftCameraTransform),
+            new VisionIOPhotonVision("left", VisionConstants.leftCameraTransform));
 
         conveyor = new Conveyor(new ConveyorIOSparkMax());
         shooter = new Shooter(new ShooterIOTalonFX());
@@ -71,21 +66,17 @@ public class RobotContainer {
 
       case SIM:
         // Sim robot, instantiate physics sim IO implementations
-        drive =
-            new Drive(
-                new GyroIO() {},
-                new ModuleIOSim(TunerConstants.FrontLeft),
-                new ModuleIOSim(TunerConstants.FrontRight),
-                new ModuleIOSim(TunerConstants.BackLeft),
-                new ModuleIOSim(TunerConstants.BackRight));
+        drive = new Drive(new GyroIO() {},
+            new ModuleIOSim(TunerConstants.FrontLeft),
+            new ModuleIOSim(TunerConstants.FrontRight),
+            new ModuleIOSim(TunerConstants.BackLeft),
+            new ModuleIOSim(TunerConstants.BackRight));
 
-        vision =
-            new Vision(
-                drive::addVisionMeasurement,
-                new VisionIOPhotonVisionSim(
-                    "backLeft", VisionConstants.backLeftCameraTransform, drive::getPose),
-                new VisionIOPhotonVisionSim(
-                    "left", VisionConstants.leftCameraTransform, drive::getPose));
+        vision = new Vision(drive::addVisionMeasurement,
+            new VisionIOPhotonVisionSim(
+                "backLeft", VisionConstants.backLeftCameraTransform, drive::getPose),
+            new VisionIOPhotonVisionSim(
+                "left", VisionConstants.leftCameraTransform, drive::getPose));
 
         conveyor = new Conveyor(new ConveyorIOSim());
         shooter = new Shooter(new ShooterIOSim());
@@ -93,13 +84,11 @@ public class RobotContainer {
 
       default:
         // Replayed robot, disable IO implementations
-        drive =
-            new Drive(
-                new GyroIO() {},
-                new ModuleIO() {},
-                new ModuleIO() {},
-                new ModuleIO() {},
-                new ModuleIO() {});
+        drive = new Drive(new GyroIO() {},
+            new ModuleIO() {},
+            new ModuleIO() {},
+            new ModuleIO() {},
+            new ModuleIO() {});
 
         vision = new Vision(drive::addVisionMeasurement, new VisionIO() {}, new VisionIO() {});
         conveyor = new Conveyor(new ConveyorIO() {});
@@ -134,40 +123,31 @@ public class RobotContainer {
 
   private void configureButtonBindings() {
     // Default command, normal field-relative drive
-    drive.setDefaultCommand(
-        DriveCommands.joystickDrive(
-            drive,
-            () -> -controller.getLeftY(),
-            () -> -controller.getLeftX(),
-            () -> -controller.getRightX()));
+    drive.setDefaultCommand(DriveCommands.joystickDrive(
+        drive,
+        () -> -controller.getLeftY(),
+        () -> -controller.getLeftX(),
+        () -> -controller.getRightX()));
 
     // Lock to 0° when A button is held
-    controller
-        .a()
-        .whileTrue(
-            DriveCommands.joystickDriveAtAngle(
-                drive,
-                () -> -controller.getLeftY(),
-                () -> -controller.getLeftX(),
-                () -> Rotation2d.kZero));
+    controller.a().whileTrue(DriveCommands.joystickDriveAtAngle(
+        drive,
+        () -> -controller.getLeftY(),
+        () -> -controller.getLeftX(),
+        () -> Rotation2d.kZero));
 
     // Switch to X pattern when X button is pressed
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
     // Reset gyro to 0° when B button is pressed
-    controller
-        .b()
-        .onTrue(
-            Commands.runOnce(
-                    () ->
-                        drive.setPose(
-                            new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
-                    drive)
-                .ignoringDisable(true));
+    controller.b().onTrue(Commands.runOnce(
+        () ->
+            drive.setPose(new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)), drive)
+    .ignoringDisable(true));
 
-    copilotController.povUp().whileTrue(conveyor.convey(() -> 0.75));
-    copilotController.povDown().whileTrue(conveyor.unloadFuel(() -> true));
-    copilotController.rightTrigger().whileTrue(shooter.spinUp(() -> 75.0));
+    controller.povUp().whileTrue(conveyor.convey(() -> 0.75));
+    controller.povDown().whileTrue(conveyor.unloadFuel(() -> true));
+    controller.rightTrigger().whileTrue(shooter.spinUp(() -> 75.0));
   }
 
   /**
