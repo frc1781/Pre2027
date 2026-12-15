@@ -23,32 +23,16 @@ public class VisionConstants {
           new Translation3d(
               Units.inchesToMeters(-11.5),
               Units.inchesToMeters(-13.5),
-              Units.inchesToMeters(9.5)),
-          new Rotation3d(0.0, 0.0, Units.degreesToRadians(290.0)));
+              Units.inchesToMeters(11.25)),
+          new Rotation3d(0.0, 0.0, Units.degreesToRadians(20.0)));
 
   public static Transform3d leftCameraTransform =
       new Transform3d(
           new Translation3d(
               Units.inchesToMeters(-11.5),
               Units.inchesToMeters(13.5),
-              Units.inchesToMeters(9.5)),
-          new Rotation3d(0.0, 0.0, Units.degreesToRadians(70.0)));
-
-  public static Transform3d backLeftCameraTransform =
-      new Transform3d(
-          new Translation3d(
-              Units.inchesToMeters(-12.0),
-              Units.inchesToMeters(10.75),
-              Units.inchesToMeters(9.5)),
-          new Rotation3d(0.0, 0.0, Units.degreesToRadians(230.0)));
-
-  public static Transform3d backRightCameraTransform =
-      new Transform3d(
-          new Translation3d(
-              Units.inchesToMeters(-12.0),
-              Units.inchesToMeters(-10.75),
-              Units.inchesToMeters(9.5)),
-          new Rotation3d(0.0, 0.0, Units.degreesToRadians(130.0)));
+              Units.inchesToMeters(11.25)),
+          new Rotation3d(0.0, 0.0, Units.degreesToRadians(315.0)));
 
   // Basic filtering thresholds
   public static double maxAmbiguity = 0.3;
@@ -61,6 +45,6 @@ public class VisionConstants {
    static double linearStdDevMegatag2Factor = 0.5; // More stable than full 3D solve
 
   // Per-camera std dev multipliers (must match camera count = 4)
-  public static double[] cameraStdDevFactors = new double[] {1.0, 1.0, 1.0, 1.0};
+  public static double[] cameraStdDevFactors = new double[] {1.0, 1.0};
 }
 

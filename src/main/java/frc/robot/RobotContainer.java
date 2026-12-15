@@ -60,11 +60,7 @@ public class RobotContainer {
             new VisionIOPhotonVision(
                 VisionConstants.rightCameraName, VisionConstants.rightCameraTransform),
             new VisionIOPhotonVision(
-                VisionConstants.leftCameraName, VisionConstants.leftCameraTransform),
-            new VisionIOPhotonVision(
-                VisionConstants.backLeftCameraName, VisionConstants.backLeftCameraTransform) //,
-            //new VisionIOPhotonVision(
-              //  VisionConstants.backRightCameraName, VisionConstants.backRightCameraTransform)
+                VisionConstants.leftCameraName, VisionConstants.leftCameraTransform)
         );
 
         conveyor = new Conveyor(new ConveyorIOSparkMax());
@@ -87,14 +83,6 @@ public class RobotContainer {
             new VisionIOPhotonVisionSim(
                 VisionConstants.leftCameraName,
                 VisionConstants.leftCameraTransform,
-                drive::getPose),
-            new VisionIOPhotonVisionSim(
-                VisionConstants.backLeftCameraName,
-                VisionConstants.backLeftCameraTransform,
-                drive::getPose),
-            new VisionIOPhotonVisionSim(
-                VisionConstants.backRightCameraName,
-                VisionConstants.backRightCameraTransform,
                 drive::getPose));
 
         conveyor = new Conveyor(new ConveyorIOSim());
