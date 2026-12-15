@@ -98,8 +98,6 @@ public class RobotContainer {
 
     conveyor.setDefaultCommand(conveyor.idle());
     shooter.setDefaultCommand(shooter.clearAndStop());
-
-    // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
 
     // Set up SysId routines
@@ -123,15 +121,13 @@ public class RobotContainer {
 
   private void configureButtonBindings() {
     // Default command, normal field-relative drive
-    drive.setDefaultCommand(DriveCommands.joystickDrive(
-        drive,
+    drive.setDefaultCommand(DriveCommands.joystickDrive(drive,
         () -> -controller.getLeftY(),
         () -> -controller.getLeftX(),
         () -> -controller.getRightX()));
 
     // Lock to 0° when A button is held
-    controller.a().whileTrue(DriveCommands.joystickDriveAtAngle(
-        drive,
+    controller.a().whileTrue(DriveCommands.joystickDriveAtAngle(drive,
         () -> -controller.getLeftY(),
         () -> -controller.getLeftX(),
         () -> Rotation2d.kZero));
@@ -141,9 +137,8 @@ public class RobotContainer {
 
     // Reset gyro to 0° when B button is pressed
     controller.b().onTrue(Commands.runOnce(
-        () ->
-            drive.setPose(new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)), drive)
-    .ignoringDisable(true));
+        () -> drive.setPose(new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)), drive)
+        .ignoringDisable(true));
 
     controller.povUp().whileTrue(conveyor.convey(() -> 0.75));
     controller.povDown().whileTrue(conveyor.unloadFuel(() -> true));
