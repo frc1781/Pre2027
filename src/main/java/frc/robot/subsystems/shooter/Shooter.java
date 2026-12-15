@@ -78,11 +78,10 @@ public class Shooter extends SubsystemBase {
 
   /** Stops the shooter flywheels immediately. */
   public Command stop() {
-    return runOnce(
-            () -> {
-              targetVelocityRPS = 0.0;
-              io.stop();
-            })
+    return run(() -> {
+          targetVelocityRPS = 0.0;
+          io.stop();
+        })
         .withName("ShooterStop");
   }
 
