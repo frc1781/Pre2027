@@ -56,23 +56,21 @@ public class Shooter extends SubsystemBase {
     }
   }
 
-   /** Ramps both flywheels to the requested velocity (RPS) while active. */
+  /** Ramps both flywheels to the requested velocity (RPS) while active. */
   public Command spinUp(DoubleSupplier velocityRPS) {
-    return run(
-            () -> {
-              targetVelocityRPS = velocityRPS.getAsDouble();
-              io.setVelocity(targetVelocityRPS);
-            })
+    return run(() -> {
+          targetVelocityRPS = velocityRPS.getAsDouble();
+          io.setVelocity(targetVelocityRPS);
+        })
         .withName("ShooterSpinUp");
   }
 
   /** Runs at clearing speed for 1 second to eject any half-fed balls, then stops. */
   public Command clearAndStop() {
-    return run(
-            () -> {
-              targetVelocityRPS = CLEAR_VELOCITY_RPS;
-              io.setVelocity(CLEAR_VELOCITY_RPS);
-            })
+    return run(() -> {
+          targetVelocityRPS = CLEAR_VELOCITY_RPS;
+          io.setVelocity(CLEAR_VELOCITY_RPS);
+        })
         .withTimeout(CLEAR_TIME_SECONDS)
         .andThen(stop())
         .withName("ShooterClearAndStop");
@@ -87,7 +85,6 @@ public class Shooter extends SubsystemBase {
             })
         .withName("ShooterStop");
   }
-
 
   /** Returns true when both left and right flywheels are within tolerance of a non-zero target. */
   @AutoLogOutput(key = "Shooter/AtSetpoint")
