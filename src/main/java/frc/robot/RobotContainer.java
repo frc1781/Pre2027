@@ -63,8 +63,10 @@ public class RobotContainer {
                 VisionConstants.leftCameraName, VisionConstants.leftCameraTransform)
         );
 
-        conveyor = new Conveyor(new ConveyorIOSparkMax());
-        shooter = new Shooter(new ShooterIOTalonFX());
+        // conveyor = new Conveyor(new ConveyorIOSparkMax());
+        // shooter = new Shooter(new ShooterIOTalonFX());    
+        conveyor = new Conveyor(new ConveyorIOSim());
+        shooter = new Shooter(new ShooterIOSim());
         break;
 
       case SIM:
