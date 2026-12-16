@@ -20,6 +20,7 @@ import edu.wpi.first.hal.FRCNetComm.tInstances;
 import edu.wpi.first.hal.FRCNetComm.tResourceType;
 import edu.wpi.first.hal.HAL;
 import edu.wpi.first.math.Matrix;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -47,9 +48,16 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
+import choreo.trajectory.SwerveSample;
 
 public class Drive extends SubsystemBase {
-  // TunerConstants doesn't include these constants, so they are declared locally
+  // Choreo documentation says that it needs the PID controllers
+ 
+  private final PIDController xController = new PIDController(getMaxLinearSpeedMetersPerSec(), getMaxAngularSpeedRadPerSec(), getFFCharacterizationVelocity()); //needs to be tuned and figure what numbers go here
+ private final PIDController yController = new PIDController(getMaxLinearSpeedMetersPerSec(), getMaxAngularSpeedRadPerSec(), getFFCharacterizationVelocity());
+ private final PIDController headingController = new PIDController(getMaxLinearSpeedMetersPerSec(), getMaxAngularSpeedRadPerSec(), getFFCharacterizationVelocity());
+ 
+ // TunerConstants doesn't include these constants, so they are declared locally
   static final double ODOMETRY_FREQUENCY = TunerConstants.kCANBus.isNetworkFD() ? 250.0 : 100.0;
   public static final double DRIVE_BASE_RADIUS =
       Math.max(
@@ -116,6 +124,10 @@ public class Drive extends SubsystemBase {
     // Start odometry thread
     PhoenixOdometryThread.getInstance().start();
 
+    headingController.enableContinuousInput(-Math.PI, Math.PI);
+
+    
+
     // Configure AutoBuilder for PathPlanner
     AutoBuilder.configure(
         this::getPose,
@@ -148,6 +160,19 @@ public class Drive extends SubsystemBase {
             new SysIdRoutine.Mechanism(
                 (voltage) -> runCharacterization(voltage.in(Volts)), null, this));
   }
+
+  public void followTrajectory(SwerveSample sample) {
+    Pose2d pose = getPose();
+
+    ChassisSpeeds speeds = ChassisSpeeds.fromFieldRelativeSpeeds(
+        sample.vx + xController.calculate(pose.getX(), sample.x),
+        sample.vy + yController.calculate(pose.getY(), sample.y),
+        sample.omega + headingController.calculate(pose.getRotation().getRadians(), sample.heading),
+        pose.getRotation()
+    );
+
+    runVelocity(speeds);
+}
 
   @Override
   public void periodic() {

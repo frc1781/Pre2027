@@ -8,6 +8,8 @@
 package frc.robot;
 
 import com.pathplanner.lib.auto.AutoBuilder;
+
+import choreo.auto.AutoFactory;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -46,6 +48,7 @@ public class RobotContainer {
 
   private final CommandXboxController controller = new CommandXboxController(0);
   private final LoggedDashboardChooser<Command> autoChooser;
+  private final AutoFactory autoFactory;
 
   public RobotContainer() {
     switch (Constants.currentMode) {
@@ -104,6 +107,14 @@ public class RobotContainer {
         shooter = new Shooter(new ShooterIO() {});
         break;
     }
+
+     autoFactory = new AutoFactory(
+            drivetrain::getPose,       // Pose supplier
+            drivetrain::resetPose,     // Pose consumer (resets odometry at auto start)
+            drivetrain::followSample,  // Trajectory follower from Step 2
+            true,                      // Flip paths automatically for Red Alliance
+            drivetrain                 // Subsystem requirement
+        );
 
     conveyor.setDefaultCommand(conveyor.idle());
     shooter.setDefaultCommand(shooter.clearAndStop());
