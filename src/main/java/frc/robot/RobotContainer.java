@@ -9,9 +9,13 @@ package frc.robot;
 
 import com.pathplanner.lib.auto.AutoBuilder;
 
+import choreo.auto.AutoChooser;
 import choreo.auto.AutoFactory;
+import choreo.auto.AutoRoutine;
+import choreo.auto.AutoTrajectory;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -109,12 +113,16 @@ public class RobotContainer {
     }
 
      autoFactory = new AutoFactory(
-            drivetrain::getPose,       // Pose supplier
-            drivetrain::resetPose,     // Pose consumer (resets odometry at auto start)
-            drivetrain::followSample,  // Trajectory follower from Step 2
+            drive::getPose,       // Pose supplier
+            drive::setPose,     // Pose consumer (resets odometry at auto start)
+            drive::followTrajectory,  // Trajectory follower from Step 2
             true,                      // Flip paths automatically for Red Alliance
-            drivetrain                 // Subsystem requirement
+            drive                 // Subsystem requirement
         );
+
+        // autoChooser = new AutoChooser(); //needs the correct names and gives error 
+        // autoChooser.addRoutine("TwoPieceAuto", this::buildTwoPieceAuto);
+        // SmartDashboard.putData("Auto Selector", autoChooser);
 
     conveyor.setDefaultCommand(conveyor.idle());
     shooter.setDefaultCommand(shooter.clearAndStop());
@@ -138,6 +146,17 @@ public class RobotContainer {
 
     configureButtonBindings();
   }
+
+  private AutoRoutine buildTwoPieceAuto() {
+        AutoRoutine routine = autoFactory.newRoutine("TwoPieceAuto");
+        AutoTrajectory leg1 = routine.trajectory("StartToPiece");
+
+        routine.active().onTrue(
+            leg1.resetOdometry().andThen(leg1.cmd())
+        );
+
+        return routine;
+    }
 
   private void configureButtonBindings() {
     // Default command, normal field-relative drive
